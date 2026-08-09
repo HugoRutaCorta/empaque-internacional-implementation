@@ -171,7 +171,7 @@ Estos casos comprueban la configuración estándar y el escenario mínimo instal
 
 ## CU-10: comprobar la orden de fabricación
 
-**Objetivo:** validar el consumo, la producción y el costo resultante.
+**Objetivo:** validar el consumo, la producción y el costo resultante. Los costos no se muestran en el formulario principal de la orden; se consultan en **Vista general**.
 
 **Pasos:**
 
@@ -180,8 +180,20 @@ Estos casos comprueban la configuración estándar y el escenario mínimo instal
 3. Abrir la orden encontrada.
 4. Revisar el producto y la cantidad producida.
 5. Revisar los componentes consumidos.
-6. Revisar la operación.
-7. Abrir el resumen o vista general de costos disponible en la orden.
+6. Abrir la pestaña **Órdenes de trabajo** y revisar la operación terminada.
+7. Presionar **Vista general**, en la parte superior derecha de la orden.
+8. En **Vista general**, abrir el menú **Mostrar** identificado con el icono de filtro.
+9. Activar las opciones disponibles para:
+   - costos unitarios;
+   - costos de la orden de fabricación;
+   - costos de la lista de materiales;
+   - costos reales.
+10. Revisar las filas inferiores de la tabla:
+    - costo unitario;
+    - costo total de componentes;
+    - costo total de operaciones;
+    - costo total de producción.
+11. Revisar también la sección **Desglose de costos de productos** y su costo total promedio por unidad.
 
 **Resultado esperado:**
 
@@ -189,10 +201,10 @@ Estos casos comprueban la configuración estándar y el escenario mínimo instal
 - Producto: `VAL-PT-001`.
 - Cantidad producida: `20 unidades`.
 - Materia prima consumida: `40 kg`.
-- Costo de materiales: `CRC 40.000`.
-- Costo del centro de trabajo: `CRC 6.000`.
-- Costo total producido: `CRC 46.000`.
-- Costo unitario resultante: `CRC 2.300`.
+- En **Vista general**, costo total de componentes: `CRC 40.000`.
+- En **Vista general**, costo total de operaciones: `CRC 6.000`.
+- En **Vista general**, costo total de producción: `CRC 46.000`.
+- En **Vista general**, costo real o promedio por unidad: `CRC 2.300`.
 
 El costo esperado se obtiene así:
 
