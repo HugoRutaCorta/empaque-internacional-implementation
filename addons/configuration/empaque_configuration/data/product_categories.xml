@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo noupdate="1">
+    <record id="product_category_empaque" model="product.category">
+        <field name="name">Empaque Internacional</field>
+    </record>
+
+    <record id="product_category_raw_material" model="product.category">
+        <field name="name">Materia prima</field>
+        <field name="parent_id" ref="product_category_empaque"/>
+        <field name="property_cost_method">average</field>
+    </record>
+
+    <record id="product_category_finished_product" model="product.category">
+        <field name="name">Producto terminado</field>
+        <field name="parent_id" ref="product_category_empaque"/>
+        <field name="property_cost_method">average</field>
+    </record>
+</odoo>
+

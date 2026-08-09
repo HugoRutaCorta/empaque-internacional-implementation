@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo noupdate="1">
+    <record id="tax_group_export_zero" model="account.tax.group">
+        <field name="name">IVA 0% Exportación</field>
+        <field name="company_id" ref="base.main_company"/>
+    </record>
+
+    <record id="tax_export_zero" model="account.tax">
+        <field name="name">0% Exento Exportación</field>
+        <field name="amount">0.0</field>
+        <field name="amount_type">percent</field>
+        <field name="type_tax_use">sale</field>
+        <field name="tax_group_id" ref="tax_group_export_zero"/>
+        <field name="company_id" ref="base.main_company"/>
+    </record>
+
+    <record id="tax_group_free_zone_zero" model="account.tax.group">
+        <field name="name">IVA 0% Exonerado Zona Franca</field>
+        <field name="company_id" ref="base.main_company"/>
+    </record>
+
+    <record id="tax_free_zone_zero" model="account.tax">
+        <field name="name">0% Exonerado Zona Franca</field>
+        <field name="amount">0.0</field>
+        <field name="amount_type">percent</field>
+        <field name="type_tax_use">purchase</field>
+        <field name="tax_group_id" ref="tax_group_free_zone_zero"/>
+        <field name="company_id" ref="base.main_company"/>
+    </record>
+</odoo>
+

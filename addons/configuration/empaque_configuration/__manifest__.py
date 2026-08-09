@@ -1,0 +1,26 @@
+{
+    "name": "Empaque Internacional - Configuración",
+    "summary": "Configuración estándar reproducible de la implementación",
+    "version": "19.0.1.1.0",
+    "author": "Ruta Corta",
+    "license": "LGPL-3",
+    "depends": [
+        "web_enterprise",
+        "account_accountant",
+        "l10n_cr",
+        "purchase",
+        "stock",
+        "mrp",
+        "mrp_account",
+        "sale_management",
+        "hr",
+        "hr_attendance",
+    ],
+    "data": [
+        "data/product_categories.xml",
+        "data/taxes.xml",
+    ],
+    "post_init_hook": "post_init_hook",
+    "installable": True,
+    "application": False,
+}

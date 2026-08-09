@@ -1,0 +1,26 @@
+from odoo.tests.common import TransactionCase
+
+
+class TestEmpaqueConfiguration(TransactionCase):
+    def test_configuration_uses_standard_models(self):
+        raw = self.env.ref(
+            "empaque_configuration.product_category_raw_material"
+        )
+        finished = self.env.ref(
+            "empaque_configuration.product_category_finished_product"
+        )
+        self.assertEqual(raw.property_cost_method, "average")
+        self.assertEqual(finished.property_cost_method, "average")
+        self.assertEqual(raw.property_valuation, "real_time")
+        self.assertEqual(finished.property_valuation, "real_time")
+        self.assertEqual(self.env.ref("uom.product_uom_kgm").rounding, 0.0001)
+        self.assertTrue(self.env.ref("base.USD").active)
+        self.assertTrue(
+            self.env["account.tax"].search_count(
+                [
+                    ("name", "=", "0% Exento Exportación"),
+                    ("type_tax_use", "=", "sale"),
+                    ("company_id", "=", self.env.company.id),
+                ]
+            )
+        )

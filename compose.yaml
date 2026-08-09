@@ -1,0 +1,55 @@
+name: empaque-implementation
+
+services:
+  db:
+    image: postgres:15
+    environment:
+      POSTGRES_DB: postgres
+      POSTGRES_USER: odoo
+      POSTGRES_PASSWORD: odoo
+      PGDATA: /var/lib/postgresql/data/pgdata
+    volumes:
+      - postgres-data:/var/lib/postgresql/data/pgdata
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U odoo -d postgres"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+    restart: unless-stopped
+
+  web:
+    image: empaque-enterprise:19.0
+    build:
+      context: .
+      additional_contexts:
+        odoo_source: ${ODOO_SOURCE_PATH:-/Users/hugo/odoo}
+    depends_on:
+      db:
+        condition: service_healthy
+    ports:
+      - "127.0.0.1:${ODOO_PORT:-8071}:8069"
+    environment:
+      HOST: db
+      PORT: 5432
+      USER: odoo
+      PASSWORD: odoo
+    volumes:
+      - odoo-data:/var/lib/odoo
+      - ${ODOO_ENTERPRISE_PATH:-/Users/hugo/enterprise}:/opt/enterprise-addons:ro
+    command:
+      - sh
+      - -c
+      - >-
+        chown -R odoo:odoo /var/lib/odoo &&
+        exec gosu odoo python3 /opt/odoo/odoo-bin -c /etc/odoo/odoo.conf
+    healthcheck:
+      test: ["CMD-SHELL", "python3 -c \"import urllib.request; urllib.request.urlopen('http://127.0.0.1:8069/web/login', timeout=2)\""]
+      interval: 10s
+      timeout: 5s
+      retries: 20
+    restart: unless-stopped
+
+volumes:
+  postgres-data:
+  odoo-data:
+
