@@ -20,7 +20,10 @@ def apply_configuration(env):
         usd.active = True
 
     settings = env["res.config.settings"].create(
-        {"group_stock_multi_locations": True}
+        {
+            "group_stock_multi_locations": True,
+            "group_uom": True,
+        }
     )
     settings.execute()
 

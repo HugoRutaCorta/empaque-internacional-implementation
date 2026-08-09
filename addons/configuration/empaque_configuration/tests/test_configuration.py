@@ -14,6 +14,9 @@ class TestEmpaqueConfiguration(TransactionCase):
         self.assertEqual(raw.property_valuation, "real_time")
         self.assertEqual(finished.property_valuation, "real_time")
         self.assertEqual(self.env.ref("uom.product_uom_kgm").rounding, 0.0001)
+        self.assertTrue(
+            self.env["res.groups"]._is_feature_enabled("uom.group_uom")
+        )
         self.assertTrue(self.env.ref("base.USD").active)
         self.assertTrue(
             self.env["account.tax"].search_count(
