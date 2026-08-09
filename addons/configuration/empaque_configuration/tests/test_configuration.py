@@ -17,6 +17,11 @@ class TestEmpaqueConfiguration(TransactionCase):
         self.assertTrue(
             self.env["res.groups"]._is_feature_enabled("uom.group_uom")
         )
+        self.assertTrue(
+            self.env["res.groups"]._is_feature_enabled(
+                "mrp.group_mrp_routings"
+            )
+        )
         self.assertTrue(self.env.ref("base.USD").active)
         self.assertTrue(
             self.env["account.tax"].search_count(

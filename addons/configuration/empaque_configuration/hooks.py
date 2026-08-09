@@ -23,6 +23,7 @@ def apply_configuration(env):
         {
             "group_stock_multi_locations": True,
             "group_uom": True,
+            "group_mrp_routings": True,
         }
     )
     settings.execute()
