@@ -1,0 +1,38 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo noupdate="1">
+    <record id="partner_supplier" model="res.partner">
+        <field name="name">Proveedor de validación</field>
+        <field name="company_type">company</field>
+        <field name="supplier_rank">1</field>
+    </record>
+
+    <record id="partner_customer" model="res.partner">
+        <field name="name">Cliente de validación</field>
+        <field name="company_type">company</field>
+        <field name="customer_rank">1</field>
+    </record>
+
+    <record id="product_raw_template" model="product.template">
+        <field name="name">Materia prima de validación</field>
+        <field name="default_code">VAL-MP-001</field>
+        <field name="categ_id" ref="empaque_configuration.product_category_raw_material"/>
+        <field name="type">consu</field>
+        <field name="is_storable">True</field>
+        <field name="uom_id" ref="uom.product_uom_kgm"/>
+        <field name="purchase_ok">True</field>
+        <field name="sale_ok">False</field>
+    </record>
+
+    <record id="product_finished_template" model="product.template">
+        <field name="name">Producto terminado de validación</field>
+        <field name="default_code">VAL-PT-001</field>
+        <field name="categ_id" ref="empaque_configuration.product_category_finished_product"/>
+        <field name="type">consu</field>
+        <field name="is_storable">True</field>
+        <field name="uom_id" ref="uom.product_uom_unit"/>
+        <field name="purchase_ok">False</field>
+        <field name="sale_ok">True</field>
+        <field name="list_price">2500.0</field>
+    </record>
+
+</odoo>
