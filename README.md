@@ -20,6 +20,7 @@ python3 scripts/validate_environment.py
 ```
 
 Los resultados y su interpretación están en [docs/standard-behavior.md](docs/standard-behavior.md).
+Los pasos de comprobación manual están en [docs/manual-validation-use-cases.md](docs/manual-validation-use-cases.md).
 
 ## Responsabilidades
 
