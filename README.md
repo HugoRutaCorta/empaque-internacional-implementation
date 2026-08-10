@@ -8,18 +8,35 @@ Implementación de Odoo Enterprise orientada primero a configuración estándar.
 2. Ejecutar `python3 scripts/setup_environment.py`.
 3. Abrir `http://127.0.0.1:8071`.
 
-La base inicial se llama `empaque_validation`. El usuario y la contraseña local son `admin`.
+La única base se llama `empaque_internacional`. El usuario y la contraseña local son `admin`. El setup inicial usa `USD` y el escenario `costing` de forma predeterminada.
 
-## Validación mínima
+Si la base ya existe con otra moneda o escenario, el setup se detiene sin modificarla. Reemplazar su contenido siempre requiere `--confirm-reset`.
 
-Para cargar un flujo pequeño de compra, fabricación y venta usando solamente funciones estándar:
+## Escenarios excluyentes
+
+Cada comando elimina y reconstruye completamente `empaque_internacional`. No conserva cambios manuales.
+
+Para cargar el flujo mínimo:
 
 ```bash
-python3 scripts/load_validation.py --skip-build
-python3 scripts/validate_environment.py
+python3 scripts/load_scenario.py minimal --currency USD --confirm-reset
+python3 scripts/validate_environment.py minimal
 ```
 
-Los resultados y su interpretación están en [docs/standard-behavior.md](docs/standard-behavior.md).
+Para cargar el periodo de costeo:
+
+```bash
+python3 scripts/load_scenario.py costing --currency USD --confirm-reset
+python3 scripts/validate_environment.py costing
+```
+
+Para crear o reconstruir directamente con valores distintos a los predeterminados:
+
+```bash
+python3 scripts/setup_environment.py --scenario minimal --currency CRC --confirm-reset
+```
+
+Los escenarios, su exclusión mutua y el efecto del reset están documentados en [docs/scenarios.md](docs/scenarios.md). Los resultados del flujo mínimo están en [docs/standard-behavior.md](docs/standard-behavior.md).
 Los pasos de comprobación manual están en [docs/manual-validation-use-cases.md](docs/manual-validation-use-cases.md).
 
 ## Responsabilidades

@@ -237,6 +237,8 @@ def _ensure_sale(env, customer, finished):
 
 
 def ensure_scenario(env):
+    if env.company.currency_id.name not in ("CRC", "USD"):
+        raise RuntimeError("El escenario mínimo requiere una moneda soportada")
     supplier = env.ref("empaque_validation.partner_supplier")
     customer = env.ref("empaque_validation.partner_customer")
     raw = env.ref("empaque_validation.product_raw_template").product_variant_id

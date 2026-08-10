@@ -22,7 +22,12 @@ class TestEmpaqueConfiguration(TransactionCase):
                 "mrp.group_mrp_routings"
             )
         )
-        self.assertTrue(self.env.ref("base.USD").active)
+        self.assertTrue(self.env.company.currency_id.active)
+        configured_currency = self.env["ir.config_parameter"].sudo().get_param(
+            "empaque_configuration.currency"
+        )
+        self.assertIn(configured_currency, ("CRC", "USD"))
+        self.assertEqual(self.env.company.currency_id.name, configured_currency)
         self.assertTrue(
             self.env["account.tax"].search_count(
                 [

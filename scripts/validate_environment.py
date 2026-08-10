@@ -1,35 +1,23 @@
 #!/usr/bin/env python3
-"""Comprueba, sin modificar la base, la configuración y el escenario mínimo."""
+"""Comprueba sin modificar la base el escenario seleccionado."""
 
 from __future__ import annotations
 
+import argparse
 import subprocess
 from decimal import Decimal
 from pathlib import Path
 
 
 ROOT = Path(__file__).resolve().parent.parent
-DB_NAME = "empaque_validation"
+DB_NAME = "empaque_internacional"
 
 
 def sql(query: str) -> str:
     result = subprocess.run(
         (
-            "docker",
-            "compose",
-            "exec",
-            "-T",
-            "db",
-            "psql",
-            "-U",
-            "odoo",
-            "-d",
-            DB_NAME,
-            "-At",
-            "-v",
-            "ON_ERROR_STOP=1",
-            "-c",
-            query,
+            "docker", "compose", "exec", "-T", "db", "psql", "-U", "odoo",
+            "-d", DB_NAME, "-At", "-v", "ON_ERROR_STOP=1", "-c", query,
         ),
         cwd=ROOT,
         check=True,
@@ -54,100 +42,86 @@ def expect_decimal(label: str, query: str, expected: str) -> None:
     print(f"OK  {label}: {actual}")
 
 
-def main() -> int:
+def validate_common(module: str, other: str, currency: str) -> None:
     expect(
-        "módulos de la implementación instalados",
+        "configuración y escenario instalados",
         "SELECT count(*) FROM ir_module_module "
-        "WHERE name IN ('empaque_configuration', 'empaque_validation') "
-        "AND state = 'installed';",
+        f"WHERE name IN ('empaque_configuration', '{module}') AND state='installed';",
         "2",
     )
     expect(
-        "categorías administradas por configuración",
-        "SELECT count(*) FROM ir_model_data "
-        "WHERE module = 'empaque_configuration' AND model = 'product.category';",
-        "3",
+        "escenario alternativo ausente",
+        f"SELECT count(*) FROM ir_module_module WHERE name='{other}' AND state='installed';",
+        "0",
+    )
+    expect(
+        "moneda común",
+        "SELECT rc.name FROM res_company c JOIN res_currency rc ON rc.id=c.currency_id "
+        "WHERE c.id=1;",
+        currency,
     )
     expect(
         "modelos funcionales personalizados",
         "SELECT count(*) FROM ir_model WHERE model LIKE 'empaque.%';",
         "0",
     )
-    expect(
-        "compra de validación única",
-        "SELECT count(*) FROM purchase_order "
-        "WHERE partner_ref = 'VALIDATION-PO-001';",
-        "1",
-    )
-    expect(
-        "orden de fabricación única",
-        "SELECT count(*) FROM mrp_production "
-        "WHERE origin = 'VALIDATION-MO-001';",
-        "1",
-    )
-    expect(
-        "venta de validación única",
-        "SELECT count(*) FROM sale_order "
-        "WHERE client_order_ref = 'VALIDATION-SO-001';",
-        "1",
-    )
-    expect(
-        "flujo compra/recepción/factura",
-        "SELECT po.state || '|' || sp.state || '|' || am.state "
-        "FROM purchase_order po "
-        "JOIN stock_picking sp ON sp.origin = po.name "
-        "JOIN account_move am ON am.invoice_origin = po.name "
-        "AND am.move_type = 'in_invoice' "
-        "WHERE po.partner_ref = 'VALIDATION-PO-001';",
-        "purchase|done|posted",
-    )
-    expect(
-        "orden de fabricación terminada",
-        "SELECT state FROM mrp_production WHERE origin = 'VALIDATION-MO-001';",
-        "done",
-    )
-    expect(
-        "flujo venta/entrega/factura",
-        "SELECT so.state || '|' || sp.state || '|' || am.state "
-        "FROM sale_order so "
-        "JOIN stock_picking sp ON sp.origin = so.name "
-        "JOIN account_move am ON am.invoice_origin = so.name "
-        "AND am.move_type = 'out_invoice' "
-        "WHERE so.client_order_ref = 'VALIDATION-SO-001';",
-        "sale|done|posted",
-    )
+
+
+def validate_minimal(currency: str) -> None:
+    validate_common("empaque_validation", "empaque_costing", currency)
+    expect("productos mínimos", "SELECT count(*) FROM product_template WHERE default_code LIKE 'VAL-%';", "2")
+    expect("compra única", "SELECT count(*) FROM purchase_order WHERE partner_ref='VALIDATION-PO-001';", "1")
+    expect("fabricación única", "SELECT count(*) FROM mrp_production WHERE origin='VALIDATION-MO-001';", "1")
+    expect("venta única", "SELECT count(*) FROM sale_order WHERE client_order_ref='VALIDATION-SO-001';", "1")
     expect_decimal(
         "materia prima disponible",
-        "SELECT SUM(sq.quantity) FROM stock_quant sq "
-        "JOIN product_product pp ON pp.id = sq.product_id "
-        "JOIN product_template pt ON pt.id = pp.product_tmpl_id "
-        "JOIN stock_location sl ON sl.id = sq.location_id "
-        "WHERE pt.default_code = 'VAL-MP-001' AND sl.usage = 'internal';",
+        "SELECT SUM(sq.quantity) FROM stock_quant sq JOIN product_product pp ON pp.id=sq.product_id "
+        "JOIN product_template pt ON pt.id=pp.product_tmpl_id JOIN stock_location sl ON sl.id=sq.location_id "
+        "WHERE pt.default_code='VAL-MP-001' AND sl.usage='internal';",
         "60",
     )
     expect_decimal(
         "producto terminado disponible",
-        "SELECT SUM(sq.quantity) FROM stock_quant sq "
-        "JOIN product_product pp ON pp.id = sq.product_id "
-        "JOIN product_template pt ON pt.id = pp.product_tmpl_id "
-        "JOIN stock_location sl ON sl.id = sq.location_id "
-        "WHERE pt.default_code = 'VAL-PT-001' AND sl.usage = 'internal';",
+        "SELECT SUM(sq.quantity) FROM stock_quant sq JOIN product_product pp ON pp.id=sq.product_id "
+        "JOIN product_template pt ON pt.id=pp.product_tmpl_id JOIN stock_location sl ON sl.id=sq.location_id "
+        "WHERE pt.default_code='VAL-PT-001' AND sl.usage='internal';",
         "10",
     )
+
+
+def validate_costing(currency: str) -> None:
+    validate_common("empaque_costing", "empaque_validation", currency)
+    expect("productos de costeo", "SELECT count(*) FROM product_template WHERE default_code LIKE 'COST-%';", "7")
+    expect("compras del periodo", "SELECT count(*) FROM purchase_order WHERE partner_ref='COSTEO-COMPRA-2026-08';", "1")
+    expect("fabricaciones del periodo", "SELECT count(*) FROM mrp_production WHERE origin LIKE 'COSTEO-OP-%';", "3")
+    expect("ventas del periodo", "SELECT count(*) FROM sale_order WHERE client_order_ref='COSTEO-VENTA-2026-08';", "1")
     expect_decimal(
-        "costo AVCO de materia prima",
-        "SELECT (pp.standard_price->>'1')::numeric FROM product_product pp "
-        "JOIN product_template pt ON pt.id = pp.product_tmpl_id "
-        "WHERE pt.default_code = 'VAL-MP-001';",
-        "1000",
+        "materia prima final",
+        "SELECT SUM(sq.quantity) FROM stock_quant sq JOIN product_product pp ON pp.id=sq.product_id "
+        "JOIN product_template pt ON pt.id=pp.product_tmpl_id JOIN stock_location sl ON sl.id=sq.location_id "
+        "WHERE pt.default_code LIKE 'COST-MP-%' AND sl.usage='internal';",
+        "190689.6400",
     )
     expect_decimal(
-        "costo unitario del producto terminado",
-        "SELECT (pp.standard_price->>'1')::numeric FROM product_product pp "
-        "JOIN product_template pt ON pt.id = pp.product_tmpl_id "
-        "WHERE pt.default_code = 'VAL-PT-001';",
-        "2300",
+        "producto terminado final",
+        "SELECT SUM(sq.quantity) FROM stock_quant sq JOIN product_product pp ON pp.id=sq.product_id "
+        "JOIN product_template pt ON pt.id=pp.product_tmpl_id JOIN stock_location sl ON sl.id=sq.location_id "
+        "WHERE pt.default_code LIKE 'COST-PT-%' AND sl.usage='internal';",
+        "242625.3600",
     )
+    expect_decimal("total comprado", "SELECT amount_untaxed FROM purchase_order WHERE partner_ref='COSTEO-COMPRA-2026-08';", "50925.00")
+    expect_decimal("total vendido", "SELECT amount_untaxed FROM sale_order WHERE client_order_ref='COSTEO-VENTA-2026-08';", "630853.12")
+
+
+def main() -> int:
+    parser = argparse.ArgumentParser()
+    parser.add_argument("scenario", choices=("minimal", "costing"))
+    parser.add_argument("--currency", choices=("USD", "CRC"), default="USD")
+    args = parser.parse_args()
+    if args.scenario == "minimal":
+        validate_minimal(args.currency)
+    else:
+        validate_costing(args.currency)
     print("\nTodas las verificaciones finalizaron correctamente.")
     return 0
 

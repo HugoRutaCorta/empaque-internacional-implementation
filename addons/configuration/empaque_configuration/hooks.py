@@ -1,5 +1,12 @@
 """Configuración que depende de registros generados por Odoo y l10n_cr."""
 
+import os
+
+
+CURRENCY_ENVIRONMENT_VARIABLE = "EMPAQUE_CURRENCY"
+CURRENCY_PARAMETER = "empaque_configuration.currency"
+SUPPORTED_CURRENCIES = {"CRC", "USD"}
+
 
 def _account_by_code(env, code):
     account = env["account.account"].search(
@@ -15,9 +22,30 @@ def _account_by_code(env, code):
 
 
 def apply_configuration(env):
-    usd = env.ref("base.USD")
-    if not usd.active:
-        usd.active = True
+    parameters = env["ir.config_parameter"].sudo()
+    requested_currency = os.environ.get(CURRENCY_ENVIRONMENT_VARIABLE)
+    configured_currency = parameters.get_param(CURRENCY_PARAMETER)
+    currency_name = requested_currency or configured_currency or "USD"
+    if currency_name not in SUPPORTED_CURRENCIES:
+        raise RuntimeError(f"Moneda no soportada: {currency_name}")
+
+    currency = env.ref(f"base.{currency_name}")
+    if not currency.active:
+        currency.active = True
+
+    company = env.company
+    if company.currency_id != currency:
+        posted_moves = env["account.move"].search_count(
+            [("company_id", "=", company.id), ("state", "=", "posted")],
+            limit=1,
+        )
+        if posted_moves:
+            raise RuntimeError(
+                "La moneda solo puede definirse sobre una base nueva sin "
+                "asientos registrados"
+            )
+        company.currency_id = currency
+    parameters.set_param(CURRENCY_PARAMETER, currency_name)
 
     settings = env["res.config.settings"].create(
         {

@@ -66,13 +66,48 @@ La carpeta `addons/custom/` debe permanecer vacía mientras no exista una brecha
 4. Docker, PostgreSQL y Odoo deben poder levantarse mediante un procedimiento documentado y reproducible.
 5. Los secretos deben mantenerse en archivos ignorados por Git; el repositorio solo contiene ejemplos sin valores sensibles.
 
+## Política obligatoria de base de datos
+
+1. Esta implementación utiliza exactamente una base de datos persistente: `empaque_internacional`.
+2. Está prohibido crear bases de datos adicionales para:
+   - pruebas;
+   - validaciones;
+   - escenarios alternativos;
+   - migraciones;
+   - demostraciones;
+   - comparación de datos;
+   - desarrollo de nuevas funcionalidades.
+3. Todos los datos de configuración, validación y operaciones deben cargarse en `empaque_internacional`.
+4. La necesidad de aislar un escenario no autoriza la creación de otra base. Deben utilizarse identificadores, referencias y datos claramente delimitados dentro de `empaque_internacional`.
+5. Ningún script puede:
+   - aceptar otro nombre de base;
+   - generar nombres de base dinámicamente;
+   - clonar la base;
+   - crear una base temporal;
+   - cambiar la base objetivo mediante argumentos o variables de ambiente.
+6. Crear, copiar, renombrar, restaurar o eliminar una base de datos requiere autorización explícita del usuario para esa operación concreta.
+7. Frases como “cargar los datos”, “probar el setup”, “crear un escenario”, “validar el modelo” o “hacer la implementación” no constituyen autorización para crear otra base de datos.
+8. Si una tarea parece requerir otra base de datos, el trabajo debe detenerse y explicarse la necesidad al usuario. No se puede asumir autorización.
+9. Antes de cualquier operación autorizada que modifique bases de datos se debe:
+   - listar las bases existentes;
+   - indicar exactamente cuál será afectada;
+   - explicar si la operación crea, reemplaza o elimina datos;
+   - esperar confirmación explícita.
+10. La documentación, Docker, los scripts de setup y los casos de uso deben referirse únicamente a `empaque_internacional`.
+11. Tener más de una base cuyo nombre empiece con `empaque_` se considera un error de arquitectura que debe reportarse, no una situación válida que deba conservarse automáticamente.
+
+## Control de alcance
+
+Una tarea de configuración o validación no autoriza cambios de arquitectura, nuevos módulos, nuevas bases, nuevos servicios ni nuevos ambientes. Cualquier expansión estructural requiere una propuesta previa y aprobación explícita del usuario.
+
 ## Alcance de los scripts
 
 Los scripts externos pueden:
 
 - comprobar requisitos del ambiente;
 - levantar servicios;
-- crear, respaldar o restaurar bases;
+- operar exclusivamente sobre `empaque_internacional`;
+- respaldar o restaurar esa base solamente con autorización explícita;
 - instalar o actualizar módulos;
 - importar información inicial;
 - ejecutar validaciones.

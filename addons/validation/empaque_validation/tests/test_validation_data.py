@@ -2,6 +2,9 @@ from odoo.tests.common import TransactionCase
 
 
 class TestValidationData(TransactionCase):
+    def test_company_uses_common_usd_configuration(self):
+        self.assertIn(self.env.company.currency_id.name, ("CRC", "USD"))
+
     def test_validation_uses_only_standard_models(self):
         self.assertEqual(
             self.env.ref("empaque_validation.product_raw_template").default_code,

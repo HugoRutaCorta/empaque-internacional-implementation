@@ -1,7 +1,7 @@
 {
     "name": "Empaque Internacional - Configuración",
     "summary": "Configuración estándar reproducible de la implementación",
-    "version": "19.0.1.3.0",
+    "version": "19.0.1.4.0",
     "author": "Ruta Corta",
     "license": "LGPL-3",
     "depends": [

@@ -1,0 +1,102 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo noupdate="1">
+    <record id="partner_supplier" model="res.partner">
+        <field name="name">Proveedor de materia prima</field>
+        <field name="company_type">company</field>
+        <field name="country_id" ref="base.cr"/>
+        <field name="supplier_rank">1</field>
+    </record>
+
+    <record id="partner_customer" model="res.partner">
+        <field name="name">Cliente de producto terminado</field>
+        <field name="company_type">company</field>
+        <field name="country_id" ref="base.cr"/>
+        <field name="customer_rank">1</field>
+    </record>
+
+    <record id="product_raw_1" model="product.template">
+        <field name="name">Baja densidad</field>
+        <field name="default_code">COST-MP-001</field>
+        <field name="categ_id" ref="empaque_configuration.product_category_raw_material"/>
+        <field name="type">consu</field>
+        <field name="is_storable">True</field>
+        <field name="uom_id" ref="uom.product_uom_kgm"/>
+        <field name="purchase_ok">True</field>
+        <field name="sale_ok">False</field>
+        <field name="standard_price">1.14</field>
+    </record>
+
+    <record id="product_raw_2" model="product.template">
+        <field name="name">Baja Densidad Heavy Duty</field>
+        <field name="default_code">COST-MP-002</field>
+        <field name="categ_id" ref="empaque_configuration.product_category_raw_material"/>
+        <field name="type">consu</field>
+        <field name="is_storable">True</field>
+        <field name="uom_id" ref="uom.product_uom_kgm"/>
+        <field name="purchase_ok">True</field>
+        <field name="sale_ok">False</field>
+        <field name="standard_price">1.11</field>
+    </record>
+
+    <record id="product_raw_3" model="product.template">
+        <field name="name">Granic</field>
+        <field name="default_code">COST-MP-003</field>
+        <field name="categ_id" ref="empaque_configuration.product_category_raw_material"/>
+        <field name="type">consu</field>
+        <field name="is_storable">True</field>
+        <field name="uom_id" ref="uom.product_uom_kgm"/>
+        <field name="purchase_ok">True</field>
+        <field name="sale_ok">False</field>
+        <field name="standard_price">0.79</field>
+    </record>
+
+    <record id="product_raw_4" model="product.template">
+        <field name="name">Aditivo</field>
+        <field name="default_code">COST-MP-004</field>
+        <field name="categ_id" ref="empaque_configuration.product_category_raw_material"/>
+        <field name="type">consu</field>
+        <field name="is_storable">True</field>
+        <field name="uom_id" ref="uom.product_uom_kgm"/>
+        <field name="purchase_ok">True</field>
+        <field name="sale_ok">False</field>
+        <field name="standard_price">13.53</field>
+    </record>
+
+    <record id="product_finished_1" model="product.template">
+        <field name="name">Agrícola 1</field>
+        <field name="default_code">COST-PT-001</field>
+        <field name="categ_id" ref="empaque_configuration.product_category_finished_product"/>
+        <field name="type">consu</field>
+        <field name="is_storable">True</field>
+        <field name="uom_id" ref="uom.product_uom_kgm"/>
+        <field name="purchase_ok">False</field>
+        <field name="sale_ok">True</field>
+        <field name="standard_price">2.1536696437067548</field>
+    </record>
+
+    <record id="product_finished_2" model="product.template">
+        <field name="name">Agrícola 2</field>
+        <field name="default_code">COST-PT-002</field>
+        <field name="categ_id" ref="empaque_configuration.product_category_finished_product"/>
+        <field name="type">consu</field>
+        <field name="is_storable">True</field>
+        <field name="uom_id" ref="uom.product_uom_kgm"/>
+        <field name="purchase_ok">False</field>
+        <field name="sale_ok">True</field>
+        <field name="standard_price">2.3103081712273834</field>
+        <field name="list_price">3.47</field>
+    </record>
+
+    <record id="product_finished_3" model="product.template">
+        <field name="name">Agrícola 3</field>
+        <field name="default_code">COST-PT-003</field>
+        <field name="categ_id" ref="empaque_configuration.product_category_finished_product"/>
+        <field name="type">consu</field>
+        <field name="is_storable">True</field>
+        <field name="uom_id" ref="uom.product_uom_kgm"/>
+        <field name="purchase_ok">False</field>
+        <field name="sale_ok">True</field>
+        <field name="standard_price">2.5901934396367743</field>
+        <field name="list_price">5.24</field>
+    </record>
+</odoo>

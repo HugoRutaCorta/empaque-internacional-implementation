@@ -2,13 +2,14 @@
 
 ## Alcance
 
-Estos casos comprueban la configuración estándar y el escenario mínimo instalado en la base `empaque_validation`. No validan todavía los datos completos del modelo de costeo original.
+Estos casos comprueban la configuración estándar y el escenario mínimo instalado en la base `empaque_internacional`. No validan todavía los datos completos del modelo de costeo original.
 
 ## Preparación
 
-1. Abrir <http://127.0.0.1:8071>.
-2. Iniciar sesión con el usuario local `admin`.
-3. Si se acaba de actualizar la configuración, cerrar la sesión y volver a entrar para renovar los permisos de la interfaz.
+1. Cargar el escenario con `python3 scripts/load_scenario.py minimal --confirm-reset`.
+2. Abrir <http://127.0.0.1:8071/web?db=empaque_internacional>.
+3. Iniciar sesión con el usuario local `admin`.
+4. Si se acaba de actualizar la configuración, cerrar la sesión y volver a entrar para renovar los permisos de la interfaz.
 
 ## CU-01: comprobar las aplicaciones instaladas
 
@@ -71,7 +72,7 @@ Estos casos comprueban la configuración estándar y el escenario mínimo instal
 - Referencia interna: `VAL-MP-001`.
 - Categoría: `Empaque Internacional / Materia prima`.
 - Unidad de medida: `kg`.
-- Costo: `CRC 1.000` por kg.
+- Costo: `USD 1.000` por kg.
 - Cantidad a la mano: `60 kg`.
 
 ## CU-05: comprobar la orden de compra
@@ -91,8 +92,8 @@ Estos casos comprueban la configuración estándar y el escenario mínimo instal
 - Cantidad: `100 kg`.
 - Recibido: `100 kg`.
 - Facturado: `100 kg`.
-- Precio unitario: `CRC 1.000`.
-- Total sin impuestos: `CRC 100.000`.
+- Precio unitario: `USD 1.000`.
+- Total sin impuestos: `USD 100.000`.
 
 ## CU-06: comprobar la recepción
 
@@ -128,7 +129,7 @@ Estos casos comprueban la configuración estándar y el escenario mínimo instal
 
 - La factura está vinculada con la orden de compra.
 - Cantidad facturada: `100 kg`.
-- Total sin impuestos: `CRC 100.000`.
+- Total sin impuestos: `USD 100.000`.
 - Estado: `Publicado`.
 
 ## CU-08: comprobar la lista de materiales
@@ -166,7 +167,7 @@ Estos casos comprueban la configuración estándar y el escenario mínimo instal
 **Resultado esperado:**
 
 - El centro de trabajo existe.
-- Costo por hora: `CRC 6.000`.
+- Costo por hora: `USD 6.000`.
 - La operación de transformación utiliza este centro.
 
 ## CU-10: comprobar la orden de fabricación
@@ -201,18 +202,18 @@ Estos casos comprueban la configuración estándar y el escenario mínimo instal
 - Producto: `VAL-PT-001`.
 - Cantidad producida: `20 unidades`.
 - Materia prima consumida: `40 kg`.
-- En **Vista general**, costo total de componentes: `CRC 40.000`.
-- En **Vista general**, costo total de operaciones: `CRC 6.000`.
-- En **Vista general**, costo total de producción: `CRC 46.000`.
-- En **Vista general**, costo real o promedio por unidad: `CRC 2.300`.
+- En **Vista general**, costo total de componentes: `USD 40.000`.
+- En **Vista general**, costo total de operaciones: `USD 6.000`.
+- En **Vista general**, costo total de producción: `USD 46.000`.
+- En **Vista general**, costo real o promedio por unidad: `USD 2.300`.
 
 El costo esperado se obtiene así:
 
 ```text
-40 kg × CRC 1.000                 = CRC 40.000
-60 minutos × CRC 6.000 por hora  = CRC  6.000
-Costo total                      = CRC 46.000
-CRC 46.000 ÷ 20 unidades         = CRC  2.300
+40 kg × USD 1.000                 = USD 40.000
+60 minutos × USD 6.000 por hora  = USD  6.000
+Costo total                      = USD 46.000
+USD 46.000 ÷ 20 unidades         = USD  2.300
 ```
 
 ## CU-11: comprobar el producto terminado
@@ -231,7 +232,7 @@ CRC 46.000 ÷ 20 unidades         = CRC  2.300
 
 - Categoría: `Empaque Internacional / Producto terminado`.
 - Unidad de medida: unidades.
-- Costo: `CRC 2.300` por unidad.
+- Costo: `USD 2.300` por unidad.
 - Cantidad a la mano: `10 unidades`.
 - Los movimientos incluyen la entrada de fabricación y la salida al cliente.
 
@@ -250,8 +251,8 @@ CRC 46.000 ÷ 20 unidades         = CRC  2.300
 
 - Orden confirmada.
 - Cantidad: `10 unidades`.
-- Precio unitario: `CRC 2.500`.
-- Total sin impuestos: `CRC 25.000`.
+- Precio unitario: `USD 2.500`.
+- Total sin impuestos: `USD 25.000`.
 
 ## CU-13: comprobar la entrega
 
@@ -282,7 +283,7 @@ CRC 46.000 ÷ 20 unidades         = CRC  2.300
 **Resultado esperado:**
 
 - Cantidad facturada: `10 unidades`.
-- Total sin impuestos: `CRC 25.000`.
+- Total sin impuestos: `USD 25.000`.
 - Estado: `Publicado`.
 - La factura está vinculada con la orden de venta.
 
@@ -328,9 +329,9 @@ Compra
   → Factura
 ```
 
-## CU-17: comprobar la repetición del setup
+## CU-17: reconstruir el escenario mínimo
 
-**Objetivo:** confirmar que repetir la preparación no duplica las operaciones.
+**Objetivo:** confirmar que el cargador reconstruye la misma base sin mezclar ni duplicar operaciones.
 
 **Pasos:**
 
@@ -343,13 +344,14 @@ Compra
 2. Ejecutar:
 
    ```bash
-   python3 scripts/setup_environment.py --skip-build
-   python3 scripts/load_validation.py --skip-build
+   python3 scripts/load_scenario.py minimal --confirm-reset --skip-build
    ```
 
 3. Volver a buscar la compra, fabricación y venta de validación.
 
-**Resultado esperado:** sigue existiendo una sola compra, una sola orden de fabricación y una sola venta de validación; las existencias no se duplican.
+**Resultado esperado:** `empaque_internacional` se reemplaza, vuelve a contener una sola compra, una sola orden de fabricación y una sola venta de validación, y las existencias no se duplican.
+
+> Este caso elimina todos los datos y cambios manuales existentes en `empaque_internacional`. Solo debe ejecutarse después de confirmar ese impacto.
 
 ## CU-18: ejecutar la comprobación automática
 
@@ -360,7 +362,7 @@ Compra
 1. Ejecutar desde el proyecto:
 
    ```bash
-   python3 scripts/validate_environment.py
+   python3 scripts/validate_environment.py minimal
    ```
 
 2. Revisar la salida completa.
