@@ -44,6 +44,12 @@ def expect_decimal(label: str, query: str, expected: str) -> None:
 
 def validate_common(module: str, other: str, currency: str) -> None:
     expect(
+        "aplicación Contabilidad Enterprise",
+        "SELECT count(*) FROM ir_module_module "
+        "WHERE name='accountant' AND state='installed';",
+        "1",
+    )
+    expect(
         "configuración y escenario instalados",
         "SELECT count(*) FROM ir_module_module "
         f"WHERE name IN ('empaque_configuration', '{module}') AND state='installed';",
@@ -64,6 +70,40 @@ def validate_common(module: str, other: str, currency: str) -> None:
         "modelos funcionales personalizados",
         "SELECT count(*) FROM ir_model WHERE model LIKE 'empaque.%';",
         "0",
+    )
+    expect(
+        "política de valoración",
+        "SELECT inventory_valuation || '|' || cost_method || '|' || inventory_period "
+        "FROM res_company WHERE id=1;",
+        "real_time|average|manual",
+    )
+    expect(
+        "cuentas simuladas de costeo",
+        "SELECT count(*) FROM account_account aa "
+        "JOIN account_account_res_company_rel rel "
+        "ON rel.account_account_id=aa.id "
+        "WHERE rel.res_company_id=1 AND aa.code_store->>'1' IN "
+        "('0.113103','0.113104','0.113105','0.511306','0.511307','0.511308');",
+        "6",
+    )
+    expect(
+        "cuentas WIP",
+        "SELECT (wip.code_store->>'1') || '|' || "
+        "(overhead.code_store->>'1') "
+        "FROM res_company company "
+        "JOIN account_account wip ON wip.id=company.account_production_wip_account_id "
+        "JOIN account_account overhead "
+        "ON overhead.id=company.account_production_wip_overhead_account_id "
+        "WHERE company.id=1;",
+        "0.113103|0.113104",
+    )
+    expect(
+        "cuenta de la ubicación de producción",
+        "SELECT count(*) FROM stock_location location "
+        "JOIN account_account account ON account.id=location.valuation_account_id "
+        "WHERE location.company_id=1 AND location.usage='production' "
+        "AND account.code_store->>'1'='0.113103';",
+        "1",
     )
 
 

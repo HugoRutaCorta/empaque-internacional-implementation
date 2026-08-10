@@ -14,4 +14,8 @@ class TestValidationData(TransactionCase):
             self.env.ref("empaque_validation.product_finished_template").default_code,
             "VAL-PT-001",
         )
+        workcenter = self.env["mrp.workcenter"].search(
+            [("name", "=", "Centro de trabajo de validación")]
+        )
+        self.assertEqual(workcenter.expense_account_id.code, "0.511306")
         self.assertFalse(self.env["ir.model"].search([("model", "like", "empaque.%")]))

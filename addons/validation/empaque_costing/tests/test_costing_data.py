@@ -11,3 +11,11 @@ class TestCostingData(TransactionCase):
         self.assertFalse(
             self.env["ir.model"].search([("model", "like", "empaque.%")])
         )
+        labor = self.env["mrp.workcenter"].search(
+            [("name", "=", "Mano de obra directa")]
+        )
+        overhead = self.env["mrp.workcenter"].search(
+            [("name", "=", "Costos indirectos de fabricación")]
+        )
+        self.assertEqual(labor.expense_account_id.code, "0.511306")
+        self.assertEqual(overhead.expense_account_id.code, "0.511307")

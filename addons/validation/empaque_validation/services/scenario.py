@@ -63,9 +63,9 @@ def _ensure_bom(env, raw, finished):
         }
     )
 
-    production_expense = env["account.account"].search(
+    direct_labor_expense = env["account.account"].search(
         [
-            ("code", "=", "0.511303"),
+            ("code", "=", "0.511306"),
             ("company_ids", "in", env.company.id),
         ],
         limit=1,
@@ -78,8 +78,8 @@ def _ensure_bom(env, raw, finished):
         "company_id": env.company.id,
         "costs_hour": 6000.0,
     }
-    if production_expense and "expense_account_id" in env["mrp.workcenter"]._fields:
-        values["expense_account_id"] = production_expense.id
+    if direct_labor_expense and "expense_account_id" in env["mrp.workcenter"]._fields:
+        values["expense_account_id"] = direct_labor_expense.id
     if workcenter:
         workcenter.write(values)
     else:

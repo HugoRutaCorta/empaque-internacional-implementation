@@ -38,6 +38,7 @@ python3 scripts/setup_environment.py --scenario minimal --currency CRC --confirm
 
 Los escenarios, su exclusión mutua y el efecto del reset están documentados en [docs/scenarios.md](docs/scenarios.md). Los resultados del flujo mínimo están en [docs/standard-behavior.md](docs/standard-behavior.md).
 Los pasos de comprobación manual están en [docs/manual-validation-use-cases.md](docs/manual-validation-use-cases.md).
+La simulación de cuentas industriales está documentada en [docs/costing-account-configuration.md](docs/costing-account-configuration.md).
 
 ## Responsabilidades
 

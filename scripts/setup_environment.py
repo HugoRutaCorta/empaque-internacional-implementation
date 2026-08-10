@@ -26,7 +26,7 @@ SCENARIOS = {
 }
 STANDARD_MODULES = (
     "web_enterprise",
-    "account_accountant",
+    "accountant",
     "l10n_cr",
     "purchase",
     "stock",

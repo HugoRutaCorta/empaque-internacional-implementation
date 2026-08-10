@@ -268,19 +268,24 @@ def _ensure_purchase(env, products, locations):
 
 
 def _ensure_workcenters(env):
-    expense = _account_by_code(env, "0.511303")
     definitions = {
-        "labor": ("Mano de obra directa", LABOR_HOURLY_COST),
-        "cif": ("Costos indirectos de fabricación", CIF_HOURLY_COST),
+        "labor": ("Mano de obra directa", LABOR_HOURLY_COST, "0.511306"),
+        "cif": (
+            "Costos indirectos de fabricación",
+            CIF_HOURLY_COST,
+            "0.511307",
+        ),
     }
     result = {}
-    for key, (name, hourly_cost) in definitions.items():
+    for key, (name, hourly_cost, expense_code) in definitions.items():
         workcenter = env["mrp.workcenter"].search(
             [("name", "=", name), ("company_id", "=", env.company.id)], limit=2
         )
         values = {"name": name, "company_id": env.company.id, "costs_hour": hourly_cost}
         if "expense_account_id" in env["mrp.workcenter"]._fields:
-            values["expense_account_id"] = expense.id
+            values["expense_account_id"] = _account_by_code(
+                env, expense_code
+            ).id
         if workcenter:
             workcenter.write(values)
         else:
