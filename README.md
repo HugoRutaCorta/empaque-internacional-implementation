@@ -38,6 +38,12 @@ python3 scripts/setup_environment.py --scenario minimal --currency CRC --confirm
 
 Los escenarios, su exclusión mutua y el efecto del reset están documentados en [docs/scenarios.md](docs/scenarios.md). Los resultados del flujo mínimo están en [docs/standard-behavior.md](docs/standard-behavior.md).
 Los pasos de comprobación manual están en [docs/manual-validation-use-cases.md](docs/manual-validation-use-cases.md).
+Los casos específicos para contrastar la sección de materia prima están en [docs/materia-prima-use-cases.md](docs/materia-prima-use-cases.md).
+Los casos específicos para contrastar las órdenes de producción están en [docs/production-order-use-cases.md](docs/production-order-use-cases.md).
+Los casos específicos para contrastar los costos de producción están en [docs/production-cost-use-cases.md](docs/production-cost-use-cases.md).
+Los casos específicos para contrastar los costos de producto terminado están en [docs/finished-product-cost-use-cases.md](docs/finished-product-cost-use-cases.md).
+El caso para contrastar la facturación y el costo final de venta está en [docs/billing-cost-use-case.md](docs/billing-cost-use-case.md).
+Los casos para contrastar las salidas, el saldo y la valoración final de producto terminado están en [docs/finished-product-balances-use-cases.md](docs/finished-product-balances-use-cases.md).
 La simulación de cuentas industriales está documentada en [docs/costing-account-configuration.md](docs/costing-account-configuration.md).
 
 ## Responsabilidades
