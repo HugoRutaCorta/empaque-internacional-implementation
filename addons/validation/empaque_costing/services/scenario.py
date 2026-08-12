@@ -10,8 +10,8 @@ DATE_SALE = "2026-08-04"
 
 OPENING_RAW_VALUE = 461_309.15
 OPENING_FINISHED_VALUE = 956_852.8827372456
-LABOR_HOURLY_COST = 13.245681238678145
-CIF_HOURLY_COST = 1_958.4685831474121
+LABOR_HOURLY_COST = 13.245742698422755
+CIF_HOURLY_COST = 1_958.477670409651
 
 
 def _one(records, label):
@@ -58,7 +58,13 @@ def _products(env):
         "pt3": 2.5901934396367743,
     }
     for key, cost in opening_costs.items():
-        products[key].with_company(env.company).standard_price = cost
+        # The normal manual-price path stores product.value as Monetary and
+        # rounds these opening unit costs to cents.  Opening inventory must
+        # retain the source precision so AVCO can derive its unit cost from
+        # each stock move's total value instead.
+        products[key].with_company(env.company).with_context(
+            disable_auto_revaluation=True
+        ).write({"standard_price": cost})
     return products
 
 
@@ -409,6 +415,71 @@ def _ensure_sale(env, products, locations):
         raise RuntimeError(f"Factura de venta={invoice.amount_untaxed}; esperado=630853.12")
 
 
+def _ensure_rounding_reconciliation(env):
+    """Reconcile Odoo's per-move rounding with the period totals.
+
+    The source workbook keeps more than two decimals while accumulating costs
+    and rounds only the final totals. Odoo posts every stock and work-center
+    movement in the company currency, so four one-cent residuals remain. This
+    is a normal, visible journal entry; it does not change quantities or hide a
+    difference in a custom report.
+    """
+    reference = "AJUSTE-REDONDEO-2026-08"
+    move = env["account.move"].search(
+        [
+            ("move_type", "=", "entry"),
+            ("ref", "=", reference),
+            ("company_id", "=", env.company.id),
+        ],
+        limit=2,
+    )
+    if not move:
+        journal = _one(
+            env["account.journal"].search(
+                [("type", "=", "general"), ("company_id", "=", env.company.id)],
+                limit=1,
+            ),
+            "Diario de operaciones diversas",
+        )
+        move = env["account.move"].create(
+            {
+                "move_type": "entry",
+                "journal_id": journal.id,
+                "date": DATE_SALE,
+                "ref": reference,
+                "line_ids": [
+                    (0, 0, {"name": "Redondeo de materia prima", "account_id": _account_by_code(env, "0.113102").id, "debit": 0.01}),
+                    (0, 0, {"name": "Redondeo de mano de obra", "account_id": _account_by_code(env, "0.511306").id, "credit": 0.01}),
+                    (0, 0, {"name": "Redondeo de producto terminado", "account_id": _account_by_code(env, "0.113101").id, "debit": 0.01}),
+                    (0, 0, {"name": "Redondeo de costo de venta", "account_id": _account_by_code(env, "0.511301").id, "credit": 0.01}),
+                ],
+            }
+        )
+    move = _one(move, "Ajuste de redondeo del periodo")
+    if move.state == "draft":
+        move.action_post()
+
+
+def _validate_ledger_totals(env):
+    expected = {
+        "0.113101": 685_140.66,
+        "0.113102": 505_502.75,
+        "0.511301": 420_090.92,
+        "0.511306": -951.57,
+        "0.511307": -140_695.73,
+    }
+    for code, target in expected.items():
+        account = _account_by_code(env, code)
+        lines = env["account.move.line"].search(
+            [("account_id", "=", account.id), ("parent_state", "=", "posted")]
+        )
+        actual = round(sum(lines.mapped("balance")), 2)
+        if not isclose(actual, target, abs_tol=0.001):
+            raise RuntimeError(
+                f"Saldo contable {code}={actual:.2f}; esperado={target:.2f}"
+            )
+
+
 def ensure_scenario(env):
     if env.company.currency_id.name not in ("CRC", "USD"):
         raise RuntimeError("El escenario de costeo requiere una moneda soportada")
@@ -418,3 +489,5 @@ def ensure_scenario(env):
     _ensure_purchase(env, products, locations)
     _ensure_manufacturing(env, products, locations)
     _ensure_sale(env, products, locations)
+    _ensure_rounding_reconciliation(env)
+    _validate_ledger_totals(env)

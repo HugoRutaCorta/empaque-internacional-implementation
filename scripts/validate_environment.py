@@ -151,6 +151,39 @@ def validate_costing(currency: str) -> None:
     )
     expect_decimal("total comprado", "SELECT amount_untaxed FROM purchase_order WHERE partner_ref='COSTEO-COMPRA-2026-08';", "50925.00")
     expect_decimal("total vendido", "SELECT amount_untaxed FROM sale_order WHERE client_order_ref='COSTEO-VENTA-2026-08';", "630853.12")
+    expect(
+        "ajuste de redondeo trazable",
+        "SELECT count(*) FROM account_move am "
+        "WHERE am.ref='AJUSTE-REDONDEO-2026-08' AND am.state='posted' "
+        "AND (SELECT SUM(aml.balance) FROM account_move_line aml "
+        "WHERE aml.move_id=am.id)=0;",
+        "1",
+    )
+    account_balance = (
+        "SELECT ROUND(SUM(aml.balance), 2) FROM account_move_line aml "
+        "JOIN account_move am ON am.id=aml.move_id "
+        "JOIN account_account aa ON aa.id=aml.account_id "
+        "WHERE am.state='posted' AND aa.code_store->>'1'='{code}';"
+    )
+    for label, code, expected in (
+        ("inventario final de materia prima", "0.113102", "505502.75"),
+        ("inventario final de producto terminado", "0.113101", "685140.66"),
+        ("costo de venta", "0.511301", "420090.92"),
+        ("mano de obra directa", "0.511306", "-951.57"),
+        ("costos indirectos de fabricación", "0.511307", "-140695.73"),
+    ):
+        expect_decimal(label, account_balance.format(code=code), expected)
+    expect_decimal(
+        "margen del periodo",
+        "SELECT ROUND("
+        "-SUM(aml.balance) FILTER (WHERE aa.code_store->>'1'='0.410001') - "
+        "SUM(aml.balance) FILTER (WHERE aa.code_store->>'1'='0.511301'), 2) "
+        "FROM account_move_line aml "
+        "JOIN account_move am ON am.id=aml.move_id "
+        "JOIN account_account aa ON aa.id=aml.account_id "
+        "WHERE am.state='posted' AND aa.code_store->>'1' IN ('0.410001','0.511301');",
+        "210762.20",
+    )
 
 
 def main() -> int:

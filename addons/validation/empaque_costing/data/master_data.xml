@@ -23,7 +23,6 @@
         <field name="uom_id" ref="uom.product_uom_kgm"/>
         <field name="purchase_ok">True</field>
         <field name="sale_ok">False</field>
-        <field name="standard_price">1.14</field>
     </record>
 
     <record id="product_raw_2" model="product.template">
@@ -35,7 +34,6 @@
         <field name="uom_id" ref="uom.product_uom_kgm"/>
         <field name="purchase_ok">True</field>
         <field name="sale_ok">False</field>
-        <field name="standard_price">1.11</field>
     </record>
 
     <record id="product_raw_3" model="product.template">
@@ -47,7 +45,6 @@
         <field name="uom_id" ref="uom.product_uom_kgm"/>
         <field name="purchase_ok">True</field>
         <field name="sale_ok">False</field>
-        <field name="standard_price">0.79</field>
     </record>
 
     <record id="product_raw_4" model="product.template">
@@ -59,7 +56,6 @@
         <field name="uom_id" ref="uom.product_uom_kgm"/>
         <field name="purchase_ok">True</field>
         <field name="sale_ok">False</field>
-        <field name="standard_price">13.53</field>
     </record>
 
     <record id="product_finished_1" model="product.template">
@@ -71,7 +67,6 @@
         <field name="uom_id" ref="uom.product_uom_kgm"/>
         <field name="purchase_ok">False</field>
         <field name="sale_ok">True</field>
-        <field name="standard_price">2.1536696437067548</field>
     </record>
 
     <record id="product_finished_2" model="product.template">
@@ -83,7 +78,6 @@
         <field name="uom_id" ref="uom.product_uom_kgm"/>
         <field name="purchase_ok">False</field>
         <field name="sale_ok">True</field>
-        <field name="standard_price">2.3103081712273834</field>
         <field name="list_price">3.47</field>
     </record>
 
@@ -96,7 +90,6 @@
         <field name="uom_id" ref="uom.product_uom_kgm"/>
         <field name="purchase_ok">False</field>
         <field name="sale_ok">True</field>
-        <field name="standard_price">2.5901934396367743</field>
         <field name="list_price">5.24</field>
     </record>
 </odoo>
